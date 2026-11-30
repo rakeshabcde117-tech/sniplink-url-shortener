@@ -4,6 +4,18 @@ A standalone full-stack URL-shortening project built for the SnipLink resume ent
 
 SnipLink lets a signed-in user create short URLs with generated Base62 codes or custom aliases, set optional expiry, and inspect click analytics in a responsive dashboard. It uses Redis for redirect caching, shared sliding-window rate limiting and an event stream; MongoDB stores accounts, links and click events.
 
+
+## Application Screenshots
+
+### Dashboard
+![SnipLink Dashboard](docs/sniplink-demo/dashboard.png)
+
+### Link Management
+![SnipLink Link Management](docs/sniplink-demo/links.png)
+
+### Click Analytics
+![SnipLink Analytics](docs/sniplink-demo/analytics.png)
+
 ## Feature set
 
 - **Base62 short codes:** generated from cryptographically random bytes.
