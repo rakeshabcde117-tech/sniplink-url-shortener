@@ -70,3 +70,66 @@ The middleware is availability-first: it logs and allows traffic if Redis is una
 - Clicks are queued before the redirect response; analytics are eventually consistent by design.
 - IP addresses are not stored in raw form. A salted SHA-256 hash is stored for coarse uniqueness/debugging, not identity.
 - The UI uses a relative API path and Nginx reverse proxy so the same build works in Compose and on a single domain.
+
+
+# SnipLink System Architecture
+
+## High-Level Architecture
+
+```mermaid
+flowchart TD
+    U["User / Browser"]
+
+    subgraph Frontend["Frontend Layer"]
+        N["Nginx Reverse Proxy"]
+        R["React 19 + TypeScript Dashboard"]
+    end
+
+    subgraph Backend["Backend Layer"]
+        API["Node.js + Express 5 API"]
+    end
+
+    subgraph Data["Data and Caching Layer"]
+        REDIS[("Redis 7.4")]
+        MONGO[("MongoDB 8")]
+    end
+
+    subgraph Analytics["Asynchronous Analytics Layer"]
+        STREAM["Redis Stream"]
+        WORKER["Analytics Background Worker"]
+    end
+
+    U -->|"Load application"| N
+    N -->|"Serve static assets"| R
+    U -->|"/api and /r requests"| N
+    N -->|"Reverse proxy"| API
+
+    API <-->|"Cache lookup / rate limiting"| REDIS
+    API <-->|"URL and user data"| MONGO
+
+    API -->|"Publish click event"| STREAM
+    STREAM -->|"Consume events"| WORKER
+    WORKER -->|"Persist click records"| MONGO
+```
+
+## Request and Redirect Flow
+
+1. The user enters a long URL through the React dashboard.
+2. Nginx forwards API requests to the Express backend.
+3. Express validates the URL and generates a Base62 short code.
+4. MongoDB stores the original URL and its short code.
+5. Redis is used for caching and rate limiting.
+6. When a visitor opens a short link, the backend checks Redis first.
+7. On a cache miss, the backend retrieves the URL from MongoDB.
+8. The backend responds with an HTTP 302 redirect.
+9. A click event is published to Redis Streams.
+10. The analytics worker consumes the event and stores click information in MongoDB.
+
+## Key Architectural Decisions
+
+- **Redis:** Reduces repeated database lookups and provides shared rate limiting.
+- **MongoDB:** Stores persistent user, URL and click-event data.
+- **Redis Streams:** Decouples click-event processing from the redirect response.
+- **Background Worker:** Processes analytics asynchronously.
+- **Nginx:** Serves the frontend and reverse-proxies API and redirect requests.
+- **Docker Compose:** Runs the application as separate services.
