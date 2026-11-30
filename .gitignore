@@ -1,0 +1,13 @@
+.env
+node_modules/
+**/node_modules/
+client/dist/
+client/.vite/
+server/coverage/
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# TypeScript build metadata
+*.tsbuildinfo

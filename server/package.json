@@ -1,0 +1,27 @@
+{
+  "name": "sniplink-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scalable URL shortener API and click analytics worker",
+  "engines": { "node": ">=26.0.0" },
+  "scripts": {
+    "start": "node src/index.js",
+    "start:api": "node src/index.js",
+    "start:worker": "node src/workers/analyticsWorker.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.1",
+    "redis": "^6.4.0",
+    "zod": "^4.1.5"
+  }
+}
